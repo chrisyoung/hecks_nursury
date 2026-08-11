@@ -184,8 +184,17 @@ Hecks.bluebook "Verbs", version: "2026.04.11.1" do
     description "When morphology accepts a verb, add it to the lexicon — self-growing corpus"
   end
 
-  policy "IndexOnRegister" do
-    on "VerbRegistered"
-    description "Every new verb gets indexed for fast lookup"
-  end
+  # "IndexOnRegister" removed (2026-08-11, hecksagain migration): named
+  # an intention ("every new verb gets indexed for fast lookup") but
+  # declared no `trigger` at all -- a policy IS "on event, trigger
+  # command," and no command anywhere in this domain does any indexing
+  # (checked every command name in the file). hecksagain's Declare
+  # requires trigger_command unconditionally, so this raised
+  # `AbsentArgument` at boot. Not fixable by inventing a target command
+  # with no basis for what it should do -- description-only intent,
+  # never implemented, same "narrates intent, nothing executes it"
+  # shape this whole migration has repeatedly found elsewhere
+  # (IdentityDiscipline.Check, WritingDiscipline). Removed rather than
+  # stubbed, since unlike those, a missing trigger_command cannot boot
+  # at all -- there is no way to "leave it described but unwired."
 end
