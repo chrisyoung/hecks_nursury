@@ -11,7 +11,6 @@ Hecks.bluebook "TraumaPipeline", version: "2026.04.13.1" do
     attribute :blood_type_needed, String
     attribute :status, String
     attribute :estimated_arrival_minutes, Integer
-    reference_to(TraumaBay, as: :assigned_bay)
 
     value_object "IncidentDetail" do
       attribute :mechanism_of_injury, String
@@ -212,6 +211,18 @@ Hecks.bluebook "TraumaPipeline", version: "2026.04.13.1" do
     attribute :status, String
     attribute :trauma_level, String
     reference_to(TraumaCall, as: :active_call)
+
+    # Reverse lookup for the reference above, replacing TraumaCall's
+    # removed `assigned_bay` field ("bidirectional aggregate
+    # reference(s): TraumaBay <-> TraumaCall" — hecksagain refuses an
+    # aggregate pointing at another by id in both directions). TraumaBay's
+    # :active_call is the live, actually-set direction (AssignCall's
+    # then_set :active_call) ; TraumaCall's own :assigned_bay was never
+    # set by any command, so it stays authoritative and this answers
+    # "which bay is handling this call."
+    query "ByActiveCall" do |trauma_call_id|
+      where(active_call: trauma_call_id)
+    end
 
     command "PrepareBay" do
       role "Nurse"

@@ -61,7 +61,6 @@ Hecks.bluebook "EcoProtectedZone", version: "2026.04.13.1" do
   aggregate "Visitor", "A tourist in the protected zone — tracked for safety and conservation compliance" do
     attribute :name, String
     attribute :nationality, String
-    reference_to(Permit, as: :permit)
     attribute :status, String
     attribute :location_history, list_of(LocationPing)
 
@@ -309,6 +308,18 @@ Hecks.bluebook "EcoProtectedZone", version: "2026.04.13.1" do
       attribute :zone_name, String
       attribute :access_level, String
       attribute :time_restriction, String
+    end
+
+    # Reverse lookup for the Permit -> Visitor reference above. Visitor
+    # used to also point back at Permit ("bidirectional aggregate
+    # reference(s): Permit <-> Visitor" — hecksagain refuses it, an
+    # aggregate points at another by id in one direction only) but that
+    # side was dead : no command ever set it. Permit's own reference is
+    # the live, actually-used direction (IssuePermit's then_set :visitor)
+    # so it stays authoritative ; this query replaces the removed
+    # Visitor#permit field for "which permits does this visitor hold."
+    query "ByVisitor" do |visitor_id|
+      where(visitor: visitor_id)
     end
 
     command "IssuePermit" do
